@@ -14,7 +14,7 @@ This project is a rps game against the computer. The computer makes "random" mov
 |:---|:---|
 |Created setup and organized components on breadboard||
 |Remodeled switches for both I/O with only 1 GPIO||
-|||
+|Added 7-segment displays||
 |||
 
 ## Used Components:
