@@ -41,11 +41,6 @@ bool p5Status = false;
 // void puzzle5(bool);
 
 void setup() {
-  for (int pressed = 0; pressed < 4; pressed++) {
-    pinMode(buttonPressed[pressed], INPUT);
-    pinMode(buttonPressed[pressed], OUTPUT)
-  }
-
   randomSeed(analogRead(A1));
   lcd.begin(16,2);
   myServo.attach(servoPin);
@@ -132,6 +127,10 @@ void puzzle1(bool* p1Status, int* ledNum, int* buttonPressed) {
   int sequenceLen = 6;
   int recordedPattern[sequenceLen];
 
+  for (int pressed = 0; pressed < 4; pressed++) {
+    pinMode(buttonPressed[pressed], OUTPUT);
+  }
+
   // generate the button numbers to use
   for (int count = 0; count < sequenceLen; count++) {
     if (count < 4) {
@@ -165,6 +164,10 @@ void puzzle1(bool* p1Status, int* ledNum, int* buttonPressed) {
   int pressedCount;
   printLCD("Repeat the", "light sequence");
   int wrong = 0;
+
+    for (int pressed = 0; pressed < 4; pressed++) {
+    pinMode(buttonPressed[pressed], INPUT);
+  }
 
   for (int count = 0; count < sequenceLen; count++) {
     if (recordedPattern[count] != buttonPress(buttonPressed, ledNum, 1)) {
