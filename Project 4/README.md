@@ -31,7 +31,7 @@ Project URL: https://wokwi.com/projects/470846474007212033
 |Added Room 2|10/24/2026|
 |Finished Room 2|10/25/2026|
 |Added Room 3|10/25/2026|
-|Remodeled switches for both I/O with only 1 GPIO|11/11/2026|
+|Remodeled switches for both I/O with only 1 GPIO|12/19/2026|
 
 
 ## Used Components:
