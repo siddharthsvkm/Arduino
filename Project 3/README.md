@@ -5,8 +5,9 @@ July 25, 2026 (start date)
 
 Emulated using Wokwi
 
-Project URL: [https://wokwi.com/projects/470832657989922817](https://wokwi.com/projects/479072782440347649)
-
+Project URL: 
+[https://wokwi.com/projects/470832657989922817](https://wokwi.com/projects/479072782440347649) (version 1)
+[https://wokwi.com/projects/484346138312420353](https://wokwi.com/projects/484346138312420353) (version 2)
 ## Summary
 Digital SafeLock Simulator is an interactive safe prototype that mimics the functionality of a real safe without the actual physical mechanism and breakproof box. The safe has a menu that has the following functions: unlock/lock, back to menu, change password, and show date. 
 
