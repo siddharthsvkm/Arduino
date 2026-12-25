@@ -22,67 +22,67 @@ uint8_t colPins[COLS] = {41, 43, 45, 47};
 uint8_t rowPins[ROWS] = {40, 42, 44, 46};
 Keypad keypad = Keypad(makeKeymap(keys), rowPins, colPins, ROWS, COLS);
 
+const int buzzerPin = 7;
+int ledButtons[] = {27, 29, 31, 33};
+int roomStatus[] = {6, 5, 4};
+char roomNames[][15] = {"Memory Test", "Einstein Logic", "Binary Decoder"};
 
-
-
-int buzzerPin = 7;
-int buttonPressed[] = {5, 4, 3, 2};
-
-bool p1Status = false;
-bool p2Status = false;
-bool p3Status = false;
-bool p4Status = false;
-bool p5Status = false;
-
-// void puzzle1(bool);
-// void puzzle2(bool);
-// void puzzle3(bool);
-// void puzzle4(bool);
-// void puzzle5(bool);
+bool r1Status = false;
+bool r2Status = false;
+bool r3Status = false;
+bool r4Status = false;
+bool r5Status = false;
 
 void setup() {
   randomSeed(analogRead(A1));
   lcd.begin(16,2);
   myServo.attach(servoPin);
   myServo.write(90);
-  printLCD("Escape Room", "Puzzle Simulator");
+  printLCD("Escape Room", "Simulator", 4000);
 }
 
 void loop() {
-  lightsOff(buttonPressed);
-  if (!p1Status) {
-    puzzle1(&p1Status, buttonPressed, buttonPressed);
+  for (int lightNum = 0; lightNum < 3; lightNum++) {
+    pinMode(roomStatus[lightNum], OUTPUT);
   }
-  else if (!p2Status) {
-    puzzle2(&p2Status, buttonPressed, buttonPressed);
+
+  lightsOff(ledButtons);
+  if (!r1Status) {
+    room1(&r1Status, ledButtons);
+  } else if (!r1Status) {
+    room2(&r2Status, ledButtons);
   }
-  // puzzle3(p3Status);
-  // puzzle4(p4Status);
-  // puzzle5(p5Status);
+  // room3(r3Status);
+  // room4(r4Status);
+  // room5(r5Status);
 }
 
-void tryAgain(int puzzleNum) {
-  String statement = "Puzzle " + String(puzzleNum) + ": Failed";
-  printLCD(statement, "Please try again");
+void tryAgain(int roomNum) {
+  String statement = "Room " + String(roomNum) + ": Failed";
+  printLCD(statement, "Please try again", 2500);
 }
 
-void printLCD(String statement1, String statement2) {
+void printLCD(String statement1, String statement2, int delayTime) {
   lcd.clear();
   lcd.setCursor(0,0);
   lcd.print(statement1);
   lcd.setCursor(0,1);
   lcd.print(statement2);
-  delay(3000);
+  delay(delayTime);
 }
 
-// void completedRoom(int roomStatus, bool buttonPressedtatus) {
-//   int buttonPressed[] = {36, 34};
-//   if (buttonPressedtatus) {
-//     analogWrite(buttonPressed[roomStatus], 255);
-//   } else {
-//     analogWrite(buttonPressed[roomStatus], 0);
-//   }
-// }
+// roomMod
+// 1 is setup
+// 2 is completion
+// 3 is failure
+void roomAdmin(int roomNum, int roomMod) {
+  int buttonPressed[] = {36, 34};
+  if (buttonPressedtatus) {
+    analogWrite(buttonPressed[roomStatus], 255);
+  } else {
+    analogWrite(buttonPressed[roomStatus], 0);
+  }
+}
 
 void lightsOff(int* ledPins) {
   digitalWrite(ledPins[0], LOW);
@@ -91,27 +91,25 @@ void lightsOff(int* ledPins) {
   digitalWrite(ledPins[3], LOW);
 }
 
-int buttonPress(int* buttons, int* ledPins, int mode) {
-  int button = -1;
+int buttonPressed(int* ledButtons, int mode) {
+  int buttonNum = -1;
   while (true) {
     for (int count = 0; count < 4; count++) {
-      if (digitalRead(buttonPressed[count]) == HIGH && mode == 1) {
-        button = count;
-        digitalWrite(ledPins[button], HIGH);
-        while (digitalRead(buttonPressed[count]) == HIGH) {
+      if (digitalRead(ledButtons[count]) == HIGH && mode == 1) {
+        buttonNum = count;
+        delay(20);
+        while (digitalRead(ledButtons[count]) == HIGH) {
           delay(10);
         }
-        digitalWrite(ledPins[button], LOW);
-        delay(20);
-        return button;
-    } else if (digitalRead(buttonPressed[count]) == HIGH && mode == 2) {
-        button = count;
-        digitalWrite(ledPins[button], HIGH);
-        while (digitalRead(buttonPressed[count]) == HIGH) {
+        return buttonNum;
+    } else if (digitalRead(ledButtons[count]) == HIGH && mode == 2) {
+        buttonNum = count;
+        digitalWrite(ledButtons[buttonNum], HIGH);
+        while (digitalRead(ledButtons[count]) == HIGH) {
           delay(10);
         }
         delay(20);
-        return button;
+        return buttonNum;
     }
 
     delay(20);
@@ -119,16 +117,16 @@ int buttonPress(int* buttons, int* ledPins, int mode) {
 }
 }
 
-void puzzle1(bool* p1Status, int* ledNum, int* buttonPressed) {
+void room1(bool* r1Status, int* ledButtons) {
   myServo.write(180);
-  printLCD("Puzzle 1 -", "Memory Test");
-  printLCD("Task - Follow", "the lights");
+  printLCD("Room 1 -", "Memory Test", 2000);
+  printLCD("Task - Follow", "the light path", 2000);
 
-  int sequenceLen = 6;
+  const int sequenceLen = 6;
   int recordedPattern[sequenceLen];
 
-  for (int pressed = 0; pressed < 4; pressed++) {
-    pinMode(buttonPressed[pressed], OUTPUT);
+  for (int buttomNum = 0; buttomNum < 4; buttomNum++) {
+    pinMode(ledButtons[buttomNum], OUTPUT);
   }
 
   // generate the button numbers to use
@@ -153,77 +151,76 @@ void puzzle1(bool* p1Status, int* ledNum, int* buttonPressed) {
   // show pattern to user through lights
   for (int count = 0; count < sequenceLen; count++) {
     int lightNum = recordedPattern[count];
-    digitalWrite(ledNum[lightNum], HIGH);
+    digitalWrite(ledButtons[lightNum], HIGH);
     delay(800);
-    digitalWrite(ledNum[lightNum], LOW);
+    digitalWrite(ledButtons[lightNum], LOW);
     delay(800);
   }
 
-  int count = 0;
-  int button;
-  int pressedCount;
-  printLCD("Repeat the", "light sequence");
-  int wrong = 0;
+  printLCD("Repeat the", "light sequence", 100);
 
-    for (int pressed = 0; pressed < 4; pressed++) {
-    pinMode(buttonPressed[pressed], INPUT);
+  for (int buttomNum = 0; buttomNum < 4; buttomNum++) {
+    pinMode(ledButtons[buttomNum], INPUT);
   }
 
   for (int count = 0; count < sequenceLen; count++) {
-    if (recordedPattern[count] != buttonPress(buttonPressed, ledNum, 1)) {
+    if (recordedPattern[count] != buttonPressed(ledButtons, 1)) {
       tryAgain(1);
       return;
     }
   }
-  *p1Status = true;
+  *r1Status = true;
   myServo.write(0);
-  printLCD("Room 1 Complete-", "Memory Test");
+  printLCD("Room 1 Complete", "- Memory Test", 2000);
 
 }
 
-void puzzle2(bool* p2Status, int* ledNum, int* buttonPressed) {
-  myServo.write(180);
-  printLCD("Puzzle 2 -", "Einstein Logic");
+// void room2(bool* r1Status, int* ledButtons) {
+//   myServo.write(180);
+//   printLCD("Room 2 -", "Einstein Logic");
   
-  printLCD("Order the", "colored buttons");
-  printLCD("according to", "this saying");
+//   printLCD("Order the", "colored buttons");
+//   printLCD("according to", "this saying");
 
-  printLCD("Red is certainly", "not first.");
-  printLCD("Blue is close", "behind green.");
-  printLCD("Yellow is far", "from red.");
+//   printLCD("Red is certainly", "not first.");
+//   printLCD("Blue is close", "behind green.");
+//   printLCD("Yellow is far", "from red.");
 
-  printLCD("Press the", "buttons in order");
+//   printLCD("Press the", "buttons in order");
 
-  int pattern[] = {3, 1, 2, 0};
+//   int pattern[] = {3, 1, 2, 0};
 
-  for (int count = 0; count < 4; count++) {
-    if (pattern[count] != buttonPress(buttonPressed, ledNum, 2)) {
-      tryAgain(2);
-      return;
-    }
-  }
+//   for (int count = 0; count < 4; count++) {
+//     if (pattern[count] != buttonPressed(ledButtons, 2)) {
+//       tryAgain(2);
+//       return;
+//     }
+//   }
 
-  *p2Status = true;
-  myServo.write(0);
-  printLCD("Room 2 Complete-", "Einstein Logic");
-}
+//   *r1Status = true;
+//   myServo.write(0);
+//   printLCD("Room 2 Complete", "- Einstein Logic");
+// }
 
 
-void puzzle3(bool* p3Status, int* ledNum, int* buttonPressed) {
-  myServo.write(180);
-  String hiddenMessage = "d3c0d34";
-  //String printBin1 = "1101 " + "0011 " + "1011" + "11";
-  //String printBin2 = "01 " + "0011 " + "0011 " + "0100";
-  printLCD("Puzzle 3 -", "Hex to Bin Decoder");
+// void room3(bool* r3Status, int* ledButtons) {
+//   myServo.write(180);
+//   String hiddenMessage = "d3c0d34";
+//   //String printBin1 = "1101 " + "0011 " + "1011" + "11";
+//   //String printBin2 = "01 " + "0011 " + "0011 " + "0100";
+//   printLCD("Room 3 -", "Binary Decoder");
   
-  printLCD("Convert the", "binary numbers");
-  printLCD("Decode to find", "the hidden message");
-  //printLCD(printBin1, printBin2);
-  // message is d3c0d345
-}
-// void puzzle4(int p4Status) {
+//   printLCD("Convert the", "binary numbers");
+//   printLCD("Decode to find", "the hidden message");
+//   //printLCD(printBin1, printBin2);
+//   // message is d3c0d345
+//   *r3Status = true;
+//   myServo.write(0);
+//   printLCD("Room 2 Complete-", "- Einstein Logic");
+// }
+// void room4(int p4Status) {
   
 // }
-// void puzzle5(int p5Status) {
+// void room5(int p5Status) {
   
 // }
