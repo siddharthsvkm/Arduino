@@ -31,7 +31,6 @@ char pinCode[4];
 bool startMenu = false;
 bool repeatText = true;
 
-
 void setup() {
   for (int num = 0; num < numColors; num++) {
     pinMode(colorPins[num], OUTPUT);
@@ -105,8 +104,8 @@ void menu() {
 }
 
 bool enterPin(bool reset, bool required) {
-  bool unlock = true;
-  int counter = 0, incorrect = 0;
+  bool wrongPin = false;
+  int counter = 0, incorrectNum = 0;
   char input;
   String pinInterface;
 
@@ -123,15 +122,16 @@ bool enterPin(bool reset, bool required) {
       if (counter < 4) {
         pinCode[counter] = input;
       } else if (counter >= 4 && input != pinCode[counter - 4]) {
-        incorrect += 1;
-        unlock = incorrectAttempt(&incorrect);
-        if (!unlock) {
-          return false;
+        wrongPin = true;
+        if (counter == 7 && wrongPin) {
+          incorrectNum += 1;
+          if (!incorrectAttempt(&incorrectNum)) {
+            return false;
+          }
+          counter = 4;
+          printLCD("Confirm Lock PIN", "     [____]", 10);
+          continue;
         }
-        printLCD("Confirm Lock PIN", "     [____]", 200);
-        myLCD.setCursor(0,1);
-        counter = 4;
-        continue;
       }
       counter += 1;
       printPINInterface(counter);
@@ -149,7 +149,7 @@ bool enterPin(bool reset, bool required) {
   }
   if (counter == 8) {
     return true;
-  }
+  } 
 }
 
 void printPINInterface(int count) {
@@ -167,14 +167,13 @@ void printPINInterface(int count) {
 }
 
 
-bool incorrectAttempt(int* incorrect) {
-  int left = *incorrect;
-  if (left == 3) {
+bool incorrectAttempt(int* incorrectNum) {
+  if (*incorrectNum == 3) {
     printLCD("Incorrect PIN", "5 Sec Lockout", 5000);
     printLCD("Navigating back", "to start menu", 3000);
     return false;
   } else {
-    printLCD("Incorrect PIN", String(3 - left) + " Attempts Left", 2000);
+    printLCD("Incorrect PIN", String(3 - *incorrectNum) + " Attempts Left", 2000);
     return true;
   }
 }
